@@ -1,0 +1,921 @@
+
+/* ==============================
+   GLOBAL CONTAINER
+============================== */
+
+.container {
+  display: flex;
+  min-height: 100vh;
+  background: #f7f8fc;
+  color: #263247;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ==============================
+   SIDEBAR
+============================== */
+
+.sidebar {
+  width: 270px;
+  min-width: 270px;
+  background: #fee7e7;
+  border-right: 1px solid #f5d1d1;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 18px;
+}
+
+.brandSection {
+  text-align: center;
+  padding: 10px 5px 25px;
+  border-bottom: 1px solid #f3caca;
+}
+
+/* .indiaPostLogo {
+  width: 180px;
+  height: 150px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 13px;
+  padding: 10px;
+  margin-bottom: 15px;
+} */
+
+.indiaPostLogo {
+  width: 180px;
+  height: 150px;
+  object-fit: contain;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  margin-bottom: -30px;
+  mix-blend-mode: multiply;
+}
+
+.brandName {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.brandName span {
+  color: #dc2626;
+}
+
+.brandName strong {
+  color: #171717;
+}
+
+.brandSubtitle {
+  color: #7b6870;
+  font-size: 14px;
+  margin-top: 9px;
+}
+
+/* ==============================
+   NAVIGATION
+============================== */
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 35px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #493b40;
+  padding: 15px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.navItem:hover {
+  background: #fbd1d1;
+  transform: translateX(3px);
+}
+
+.navItem span {
+  font-size: 20px;
+}
+
+.active {
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 5px 12px rgba(220, 38, 38, 0.15);
+}
+
+.active:hover {
+  background: #c81e1e;
+}
+
+/* ==============================
+   SIDEBAR FOOTER
+============================== */
+
+.sidebarFooter {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #f3d5d5;
+  border-radius: 12px;
+  padding: 15px;
+  margin-top: auto;
+}
+
+.sidebarDot {
+  width: 10px;
+  height: 10px;
+  background: #16a34a;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.sidebarFooter strong {
+  font-size: 13px;
+}
+
+.sidebarFooter p {
+  font-size: 13px;
+  margin: 5px 0;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.sidebarFooter small {
+  color: #7b8798;
+  font-size: 11px;
+}
+
+/* ==============================
+   MAIN CONTENT
+============================== */
+
+.mainContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.topHeader {
+  min-height: 105px;
+  padding: 20px 40px;
+  background: #ffffff;
+  border-bottom: 1px solid #e9edf3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.headerEyebrow {
+  color: #a1a9b7;
+  font-size: 12px;
+  margin: 0 0 7px;
+}
+
+.topHeader h2 {
+  margin: 0;
+  font-size: 25px;
+  color: #263247;
+}
+
+.apiStatus {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.apiStatus span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.connected {
+  background: #e8f8ef;
+  color: #16834a;
+}
+
+.connected span {
+  background: #16a34a;
+}
+
+.disconnected {
+  background: #feecec;
+  color: #dc2626;
+}
+
+.disconnected span {
+  background: #dc2626;
+}
+
+/* ==============================
+   CONTENT AREA
+============================== */
+
+.contentArea {
+  padding: 32px 40px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.pageHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.pageHeading h2 {
+  margin: 0;
+  font-size: 27px;
+}
+
+.pageHeading p {
+  color: #8993a3;
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.refreshButton {
+  background: #ffffff;
+  color: #dc2626;
+  border: 1px solid #f1c5c5;
+  border-radius: 9px;
+  padding: 11px 19px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.refreshButton:hover {
+  background: #fff0f0;
+}
+
+.refreshButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   MESSAGES
+============================== */
+
+.successMessage,
+.errorMessage {
+  padding: 13px 16px;
+  border-radius: 9px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.successMessage {
+  color: #15803d;
+  background: #eaf8ee;
+  border: 1px solid #c6efd2;
+}
+
+.errorMessage {
+  color: #b91c1c;
+  background: #fff0f0;
+  border: 1px solid #fecaca;
+}
+
+.successMessage button,
+.errorMessage button {
+  background: transparent;
+  border: none;
+  font-size: 21px;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* ==============================
+   STATISTICS CARDS
+============================== */
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 25px;
+  border: 1px solid #e9edf3;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(25, 40, 65, 0.035);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.statCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 22px rgba(25, 40, 65, 0.08);
+}
+
+.statIcon {
+  width: 53px;
+  height: 53px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 13px;
+  font-size: 25px;
+  flex-shrink: 0;
+}
+
+.statRed .statIcon {
+  background: #fff0f0;
+}
+
+.statBlue .statIcon {
+  background: #edf4ff;
+}
+
+.statGreen .statIcon {
+  background: #eaf8ef;
+}
+
+.statCard p {
+  color: #8792a3;
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+
+.statCard h3 {
+  font-size: 25px;
+  margin: 0;
+  color: #263247;
+}
+
+/* ==============================
+   EMPLOYEE PANEL
+============================== */
+
+.employeePanel {
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 3px 12px rgba(25, 40, 65, 0.035);
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.panelHeader h3 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.panelHeader p {
+  margin: 7px 0 0;
+  color: #98a1af;
+  font-size: 13px;
+}
+
+.addButton {
+  border: none;
+  background: #dc2626;
+  color: #ffffff;
+  padding: 13px 19px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.addButton:hover {
+  background: #b91c1c;
+  transform: translateY(-2px);
+}
+
+/* ==============================
+   SEARCH
+============================== */
+
+.toolbar {
+  display: flex;
+  margin-bottom: 20px;
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  padding: 0 14px;
+  border: 1px solid #e0e5ed;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.searchBox:focus-within {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+}
+
+.searchBox span {
+  font-size: 22px;
+  color: #8993a3;
+}
+
+.searchBox input {
+  width: 100%;
+  border: none;
+  outline: none;
+  padding: 14px 0;
+  font-size: 14px;
+  color: #263247;
+  background: transparent;
+}
+
+.searchBox input::placeholder {
+  color: #a5adba;
+}
+
+.searchBox button {
+  border: none;
+  background: transparent;
+  font-size: 21px;
+  color: #8993a3;
+  cursor: pointer;
+}
+
+/* ==============================
+   EMPLOYEE TABLE
+============================== */
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e9edf3;
+  border-radius: 10px;
+}
+
+.employeeTable {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.employeeTable thead {
+  background: #fff0f0;
+}
+
+.employeeTable th {
+  padding: 17px 16px;
+  color: #9f3030;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.employeeTable td {
+  padding: 17px 16px;
+  border-top: 1px solid #edf0f4;
+  font-size: 13px;
+  color: #4b5668;
+}
+
+.employeeTable tbody tr {
+  transition: background 0.2s ease;
+}
+
+.employeeTable tbody tr:hover {
+  background: #fffafa;
+}
+
+.employeeId {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.employeeName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.employeeName strong {
+  color: #344054;
+  font-weight: 600;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fee2e2;
+  color: #c62828;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.salary {
+  color: #16834a !important;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.actionButtons {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.editButton,
+.deleteButton {
+  padding: 8px 13px;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.editButton {
+  background: #facc15;
+  color: #292524;
+}
+
+.editButton:hover {
+  background: #eab308;
+}
+
+.deleteButton {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.deleteButton:hover {
+  background: #dc2626;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 45px !important;
+  color: #98a1af !important;
+}
+
+/* ==============================
+   FOOTER
+============================== */
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #98a1af;
+  font-size: 12px;
+  padding: 24px 5px;
+}
+
+/* ==============================
+   ADD / EDIT MODAL
+============================== */
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 35, 50, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+  backdrop-filter: blur(3px);
+}
+
+.modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 570px;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: modalAppear 0.2s ease;
+}
+
+@keyframes modalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.modalHeader h2 {
+  font-size: 21px;
+  margin: 0;
+  color: #263247;
+}
+
+.modalHeader p {
+  color: #98a1af;
+  font-size: 13px;
+  margin: 7px 0 0;
+}
+
+.closeButton {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #dc2626;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formGroup label {
+  color: #475467;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.formGroup input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dfe4ec;
+  border-radius: 8px;
+  padding: 12px;
+  outline: none;
+  font-size: 13px;
+  color: #263247;
+}
+
+.formGroup input:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.cancelButton,
+.submitButton {
+  padding: 12px 19px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cancelButton {
+  border: 1px solid #dfe4ec;
+  background: #ffffff;
+  color: #475467;
+}
+
+.submitButton {
+  border: none;
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.submitButton:hover {
+  background: #b91c1c;
+}
+
+.submitButton:disabled,
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 1100px) {
+  .sidebar {
+    width: 230px;
+    min-width: 230px;
+  }
+
+  .contentArea {
+    padding: 25px;
+  }
+
+  .topHeader {
+    padding: 20px 25px;
+  }
+
+  .statsGrid {
+    gap: 12px;
+  }
+
+  .statCard {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    box-sizing: border-box;
+    padding: 15px;
+  }
+
+  .brandSection {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 5px 0 15px;
+  }
+
+  .indiaPostLogo {
+    width: 75px;
+    height: 65px;
+    margin: 0;
+  }
+
+  .brandName {
+    font-size: 27px;
+  }
+
+  .brandSubtitle {
+    display: none;
+  }
+
+  .navigation {
+    flex-direction: row;
+    margin-top: 15px;
+    gap: 8px;
+  }
+
+  .navItem {
+    justify-content: center;
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+
+  .sidebarFooter {
+    display: none;
+  }
+
+  .topHeader {
+    padding: 18px;
+    min-height: auto;
+  }
+
+  .topHeader h2 {
+    font-size: 19px;
+  }
+
+  .apiStatus {
+    padding: 9px;
+    font-size: 11px;
+  }
+
+  .contentArea {
+    padding: 20px 14px;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statCard {
+    padding: 18px;
+  }
+
+  .pageHeading {
+    gap: 10px;
+  }
+
+  .pageHeading h2 {
+    font-size: 22px;
+  }
+
+  .panelHeader {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .employeePanel {
+    padding: 16px;
+  }
+
+  .footer {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .brandSection {
+    flex-wrap: wrap;
+  }
+
+  .navigation {
+    flex-wrap: wrap;
+  }
+
+  .navItem {
+    flex: 1;
+  }
+
+  .pageHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .panelHeader {
+    flex-direction: column;
+  }
+
+  .addButton {
+    width: 100%;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal {
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modalActions {
+    flex-direction: column-reverse;
+  }
+
+  .cancelButton,
+  .submitButton {
+    width: 100%;
+  }
+}
