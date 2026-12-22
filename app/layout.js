@@ -3,8 +3,8 @@ import { EmployeeProvider } from "./context/EmployeeContext";
 import "./globals.css";
 
 export const metadata = {
-    title: "Employee Management System",
-    description: "Employee Management Application",
+    title: "CEPTM",
+    description: "CEPTM Employee Management System",
 };
 
 export default function RootLayout({ children }) {
