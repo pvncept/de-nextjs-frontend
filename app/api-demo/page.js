@@ -1,262 +1,565 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import styles from "./page.module.css";
 
-export default function ApiDemo() {
+const API_URL = "https://demo-api-go-backend.onrender.com/api/employees";
 
-    const [employees, setEmployees] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+const emptyForm = {
+  empName: "",
+  designation: "",
+  salary: "",
+};
 
-    const [empName, setEmpName] = useState("");
-    const [designation, setDesignation] = useState("");
-    const [salary, setSalary] = useState("");
-    const [editID, setEditID] = useState(null);
+async function readResponse(response) {
+  const text = await response.text();
 
-    // const API_URL = "http://localhost:8080/api/employees";
-    const API_URL = "https://demo-api-go-backend.onrender.com/api/employees";
+  if (!text) return {};
 
-    async function fetchEmployees() {
-        try {
-            const response = await fetch(API_URL);
-            console.log("response in Fetch :", response);
-            if (!response.ok) {
-                throw new Error("Unable to fetch employees");
-            }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { message: text };
+  }
+}
 
-            const data = await response.json();
-            console.log("3. Parsed JSON data:", data);
-            setEmployees(data);
-            setError("");
+export default function ApiDemoPage() {
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [apiConnected, setApiConnected] = useState(false);
 
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
+  const [search, setSearch] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [editingEmployee, setEditingEmployee] = useState(null);
+
+  const [formData, setFormData] = useState(emptyForm);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  // GET: Fetch employees
+  const fetchEmployees = async () => {
+    try {
+      setError("");
+
+      const response = await fetch(API_URL);
+      const result = await readResponse(response);
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to fetch employees");
+      }
+
+      if (!Array.isArray(result)) {
+        throw new Error("Unexpected employee API response");
+      }
+
+      setEmployees(result);
+      setApiConnected(true);
+    } catch (err) {
+      setApiConnected(false);
+      setError(err.message || "Unable to connect to backend");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    useEffect(() => {
-        fetchEmployees();
-    }, []);
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
 
-    function clearForm() {
-        setEmpName("");
-        setDesignation("");
-        setSalary("");
-        setEditID(null);
-    }
+  // Search employees
+  const filteredEmployees = useMemo(() => {
+    const value = search.trim().toLowerCase();
 
-    async function saveEmployee(e) {
-        e.preventDefault();
+    if (!value) return employees;
 
-        try {
-            const isEditing = editID !== null;
-
-            const response = await fetch(
-                isEditing ? `${API_URL}/${editID}` : API_URL,
-                {
-                    method: isEditing ? "PUT" : "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        empName,
-                        designation,
-                        salary: Number(salary)
-                    })
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error(
-                    isEditing
-                        ? "Unable to update employee"
-                        : "Unable to add employee"
-                );
-            }
-
-            await response.json();
-
-            clearForm();
-            await fetchEmployees();
-
-            alert(
-                isEditing
-                    ? "Employee updated successfully!"
-                    : "Employee added successfully!"
-            );
-
-        } catch (err) {
-            alert(err.message);
-        }
-    }
-
-    function editEmployee(employee) {
-        setEditID(employee.id);
-        setEmpName(employee.empName);
-        setDesignation(employee.designation);
-        setSalary(String(employee.salary));
-    }
-
-    async function deleteEmployee(id) {
-
-    const confirmed = window.confirm(
-        "Are you sure you want to delete this employee?"
+    return employees.filter((employee) =>
+      [
+        employee.id,
+        employee.empName,
+        employee.designation,
+      ].some((field) =>
+        String(field ?? "").toLowerCase().includes(value)
+      )
     );
+  }, [employees, search]);
 
-    if (!confirmed) {
-        return;
-    }
+  // Dashboard calculations
+  const totalEmployees = employees.length;
+
+  const averageSalary = totalEmployees
+    ? (
+        employees.reduce(
+          (total, employee) => total + Number(employee.salary || 0),
+          0
+        ) / totalEmployees
+      ).toFixed(0)
+    : "0";
+
+  const totalDesignations = new Set(
+    employees.map((employee) => employee.designation).filter(Boolean)
+  ).size;
+
+  // Open Add Employee form
+  const handleAdd = () => {
+    setEditingEmployee(null);
+    setFormData(emptyForm);
+    setMessage("");
+    setError("");
+    setShowForm(true);
+  };
+
+  // Open Edit Employee form
+  const handleEdit = (employee) => {
+    setEditingEmployee(employee);
+
+    setFormData({
+      empName: employee.empName || "",
+      designation: employee.designation || "",
+      salary: employee.salary ?? "",
+    });
+
+    setMessage("");
+    setError("");
+    setShowForm(true);
+  };
+
+  // Handle form inputs
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  // POST and PUT: Save employee
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setSaving(true);
+    setMessage("");
+    setError("");
 
     try {
-        const response = await fetch(`${API_URL}/${id}`, {
-            method: "DELETE"
-        });
+      const isEditing = editingEmployee !== null;
 
-            if (!response.ok) {
-                throw new Error("Unable to delete employee");
-            }
+      const payload = {
+        empName: formData.empName.trim(),
+        designation: formData.designation.trim(),
+        salary: Number(formData.salary),
+      };
 
-            if (editID === id) {
-                clearForm();
-            }
+      const url = isEditing
+        ? `${API_URL}/${editingEmployee.id}`
+        : API_URL;
 
-        await fetchEmployees();
+      const response = await fetch(url, {
+        method: isEditing ? "PUT" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
 
-        alert("Employee deleted successfully!");
+      const result = await readResponse(response);
 
-        } catch (err) {
-             alert(err.message);
-            }
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Unable to save employee");
+      }
+
+      setMessage(
+        isEditing
+          ? "Employee updated successfully!"
+          : "Employee added successfully!"
+      );
+
+      setShowForm(false);
+      setEditingEmployee(null);
+      setFormData(emptyForm);
+
+      await fetchEmployees();
+    } catch (err) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setSaving(false);
     }
-    if (loading) {
-        return <h2 className="p-6">Loading employees...</h2>;
-    }
+  };
 
-    return (
-        <div className="min-h-screen bg-gray-200 p-9">
-
-            <h1 className="mb-6 text-3xl font-bold text-blue-800">
-                Employee Management
-            </h1>
-
-            {error && (
-                <p className="mb-4 text-red-600">{error}</p>
-            )}
-
-            <div className="mb-8 rounded-lg bg-white p-6 shadow">
-
-                <h2 className="mb-4 text-xl font-bold">
-                    {editID !== null ? "Edit Employee" : "Add New Employee"}
-                </h2>
-
-                <form onSubmit={saveEmployee} className="space-y-4">
-
-                    <input
-                        type="text"
-                        placeholder="Employee Name"
-                        value={empName}
-                        onChange={(e) => setEmpName(e.target.value)}
-                        className="w-full rounded border p-3"
-                        required
-                    />
-
-                    <input
-                        type="text"
-                        placeholder="Designation"
-                        value={designation}
-                        onChange={(e) => setDesignation(e.target.value)}
-                        className="w-full rounded border p-3"
-                        required
-                    />
-
-                    <input
-                        type="number"
-                        placeholder="Salary"
-                        value={salary}
-                        onChange={(e) => setSalary(e.target.value)}
-                        className="w-full rounded border p-3"
-                        min="0.01"
-                        step="0.01"
-                        required
-                    />
-
-                    <button
-                        type="submit"
-                        className="mr-2 rounded bg-green-600 px-6 py-3 text-white hover:bg-green-700"
-                    >
-                        {editID !== null ? "Update Employee" : "Add Employee"}
-                    </button>
-     
-                    {editID !== null && (
-                        <button
-                            type="button"
-                            onClick={clearForm}
-                            className="ml-3 rounded bg-gray-500 px-6 py-3 text-white"
-                        >
-                            Cancel
-                        </button>
-                    )}
-
-                </form>
-
-            </div>
-
-            <h2 className="mb-4 text-xl font-semibold">
-                Total Employees: {employees.length}
-            </h2>
-
-            <div className="overflow-x-auto rounded-lg bg-white shadow">
-
-                <table className="w-full text-left">
-
-                    <thead className="bg-blue-600 text-white">
-                        <tr>
-                            <th className="p-3">ID</th>
-                            <th className="p-3">Name</th>
-                            <th className="p-3">Designation</th>
-                            <th className="p-3">Salary</th>
-                            <th className="p-3">Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {employees.map((employee) => (
-                            <tr key={employee.id} className="border-b">
-
-                                <td className="p-3">{employee.id}</td>
-                                <td className="p-3">{employee.empName}</td>
-                                <td className="p-3">{employee.designation}</td>
-                                <td className="p-3">₹{employee.salary}</td>
-
-                                
-                                <td className="p-3">
-                                    <button
-                                        onClick={() => editEmployee(employee)}
-                                        className="mr-2 rounded bg-yellow-500 px-4 py-2 text-white hover:bg-yellow-600"
-                                    >
-                                        Edit
-                                    </button>
-
-                                    <button
-                                        onClick={() => deleteEmployee(employee.id)}
-                                        className="mr-2 rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700"
-                                    >
-                                        Delete
-                                    </button>
-                                </td>
-
-
-                            </tr>
-                        ))}
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
+  // DELETE: Remove employee
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete employee ID ${id}?`
     );
+
+    if (!confirmed) return;
+
+    setMessage("");
+    setError("");
+
+    try {
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE",
+      });
+
+      const result = await readResponse(response);
+
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Unable to delete employee");
+      }
+
+      setMessage("Employee deleted successfully!");
+      await fetchEmployees();
+    } catch (err) {
+      setError(err.message || "Unable to delete employee");
+    }
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingEmployee(null);
+    setFormData(emptyForm);
+  };
+
+  return (
+    <div className={styles.container}>
+      {/* SIDEBAR */}
+      <aside className={styles.sidebar}>
+        <div className={styles.brandSection}>
+          <img
+            src="/images/indiapostlogo.png"
+            alt="India Post Logo"
+            className={styles.indiaPostLogo}
+          />
+
+          <h1 className={styles.brandName}>
+            <span>CEPT</span>
+            <strong>M</strong>
+          </h1>
+
+          <p className={styles.brandSubtitle}>
+            Employee Management
+          </p>
+        </div>
+
+        <nav className={styles.navigation}>
+          <Link
+            href="/api-demo"
+            className={`${styles.navItem} ${styles.active}`}
+          >
+            <span>👥</span>
+            Employees
+          </Link>
+
+          <button
+            className={styles.navItem}
+            onClick={handleAdd}
+          >
+            <span>➕</span>
+            Add Employee
+          </button>
+        </nav>
+
+        <div className={styles.sidebarFooter}>
+          <span className={styles.sidebarDot}></span>
+          <div>
+            <strong>Backend Status</strong>
+            <p>{apiConnected ? "Connected" : "Disconnected"}</p>
+            <small>Render Go API</small>
+          </div>
+        </div>
+      </aside>
+
+      {/* MAIN CONTENT */}
+      <main className={styles.mainContent}>
+        {/* TOP HEADER */}
+        <header className={styles.topHeader}>
+          <div>
+            <p className={styles.headerEyebrow}>
+              CEPTM / Employee Management
+            </p>
+            <h2>Employee Dashboard</h2>
+          </div>
+
+          <div
+            className={`${styles.apiStatus} ${
+              apiConnected ? styles.connected : styles.disconnected
+            }`}
+          >
+            <span></span>
+            {apiConnected ? "API Connected" : "API Disconnected"}
+          </div>
+        </header>
+
+        <section className={styles.contentArea}>
+          {/* PAGE TITLE */}
+          <div className={styles.pageHeading}>
+            <div>
+              <h2>Employees</h2>
+              <p>Manage and monitor your employee records.</p>
+            </div>
+
+            <button
+              className={styles.refreshButton}
+              onClick={fetchEmployees}
+              disabled={loading}
+            >
+              ↻ Refresh
+            </button>
+          </div>
+
+          {/* MESSAGES */}
+          {message && (
+            <div className={styles.successMessage}>
+              ✓ {message}
+              <button onClick={() => setMessage("")}>×</button>
+            </div>
+          )}
+
+          {error && (
+            <div className={styles.errorMessage}>
+              ⚠ {error}
+              <button onClick={() => setError("")}>×</button>
+            </div>
+          )}
+
+          {/* SUMMARY CARDS */}
+          <div className={styles.statsGrid}>
+            <div className={`${styles.statCard} ${styles.statRed}`}>
+              <div className={styles.statIcon}>👥</div>
+              <div>
+                <p>Total Employees</p>
+                <h3>{totalEmployees}</h3>
+              </div>
+            </div>
+
+            <div className={`${styles.statCard} ${styles.statBlue}`}>
+              <div className={styles.statIcon}>₹</div>
+              <div>
+                <p>Average Salary</p>
+                <h3>
+                  ₹{Number(averageSalary).toLocaleString("en-IN")}
+                </h3>
+              </div>
+            </div>
+
+            <div className={`${styles.statCard} ${styles.statGreen}`}>
+              <div className={styles.statIcon}>🏢</div>
+              <div>
+                <p>Designations</p>
+                <h3>{totalDesignations}</h3>
+              </div>
+            </div>
+          </div>
+
+          {/* EMPLOYEE TABLE */}
+          <section className={styles.employeePanel}>
+            <div className={styles.panelHeader}>
+              <div>
+                <h3>Employee List</h3>
+                <p>
+                  Showing {filteredEmployees.length} of {totalEmployees} employees
+                </p>
+              </div>
+
+              <button
+                className={styles.addButton}
+                onClick={handleAdd}
+              >
+                + Add Employee
+              </button>
+            </div>
+
+            <div className={styles.toolbar}>
+              <div className={styles.searchBox}>
+                <span>⌕</span>
+                <input
+                  type="text"
+                  placeholder="Search by ID, name or designation..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+
+                {search && (
+                  <button onClick={() => setSearch("")}>×</button>
+                )}
+              </div>
+            </div>
+
+            <div className={styles.tableWrapper}>
+              <table className={styles.employeeTable}>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>EMPLOYEE NAME</th>
+                    <th>DESIGNATION</th>
+                    <th>SALARY</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {loading ? (
+                    <tr>
+                      <td colSpan="5" className={styles.emptyState}>
+                        Loading employees...
+                      </td>
+                    </tr>
+                  ) : filteredEmployees.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" className={styles.emptyState}>
+                        {error
+                          ? "Unable to load employees."
+                          : "No employees found."}
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredEmployees.map((employee) => (
+                      <tr key={employee.id}>
+                        <td>
+                          <span className={styles.employeeId}>
+                            #{employee.id}
+                          </span>
+                        </td>
+
+                        <td>
+                          <div className={styles.employeeName}>
+                            <div className={styles.avatar}>
+                              {employee.empName?.charAt(0)?.toUpperCase() || "E"}
+                            </div>
+                            <strong>{employee.empName}</strong>
+                          </div>
+                        </td>
+
+                        <td>{employee.designation}</td>
+
+                        <td className={styles.salary}>
+                          ₹{Number(employee.salary || 0).toLocaleString("en-IN")}
+                        </td>
+
+                        <td>
+                          <div className={styles.actionButtons}>
+                            <button
+                              className={styles.editButton}
+                              onClick={() => handleEdit(employee)}
+                            >
+                              Edit
+                            </button>
+
+                            <button
+                              className={styles.deleteButton}
+                              onClick={() => handleDelete(employee.id)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <footer className={styles.footer}>
+            CEPTM Employee Management System
+            <span>Powered by Next.js, Go & PostgreSQL</span>
+          </footer>
+        </section>
+      </main>
+
+      {/* ADD / EDIT POPUP */}
+      {showForm && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <div>
+                <h2>
+                  {editingEmployee ? "Edit Employee" : "Add New Employee"}
+                </h2>
+                <p>Enter the employee details below.</p>
+              </div>
+
+              <button
+                className={styles.closeButton}
+                onClick={closeForm}
+                type="button"
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              <div className={styles.formGrid}>
+                <div className={styles.formGroup}>
+                  <label>Employee Name</label>
+                  <input
+                    type="text"
+                    name="empName"
+                    value={formData.empName}
+                    onChange={handleChange}
+                    placeholder="Enter employee name"
+                    required
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label>Designation</label>
+                  <input
+                    type="text"
+                    name="designation"
+                    value={formData.designation}
+                    onChange={handleChange}
+                    placeholder="Enter designation"
+                    required
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label>Salary (₹)</label>
+                  <input
+                    type="number"
+                    name="salary"
+                    value={formData.salary}
+                    onChange={handleChange}
+                    placeholder="Enter salary"
+                    min="0"
+                    step="0.01"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className={styles.modalActions}>
+                <button
+                  type="button"
+                  className={styles.cancelButton}
+                  onClick={closeForm}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className={styles.submitButton}
+                  disabled={saving}
+                >
+                  {saving
+                    ? "Saving..."
+                    : editingEmployee
+                    ? "Update Employee"
+                    : "Save Employee"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
