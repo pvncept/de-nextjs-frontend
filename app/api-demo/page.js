@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.css";
 
-const API_URL = "http://localhost:8080/api/employees";
-// const API_URL = "https://demo-api-go-backend.onrender.com/api/employees";
+// const API_URL = "http://localhost:8080/api/employees";
+const API_URL = "https://demo-api-go-backend.onrender.com/api/employees";
 
 const ELIGIBILITY_URL = API_URL.replace(/employees$/, "eligibility");
 
