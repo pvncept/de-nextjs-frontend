@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.css";
 
-// const API_URL = "http://localhost:8080/api/employees";
-const API_URL = "https://demo-api-go-backend.onrender.com/api/employees";
+const API_URL = "http://localhost:8080/api/employees";
+// const API_URL = "https://demo-api-go-backend.onrender.com/api/employees";
+
+const ELIGIBILITY_URL = API_URL.replace(/employees$/, "eligibility");
 
 const emptyForm = {
   employee_id: "",
@@ -101,6 +103,9 @@ export default function ApiDemoPage() {
   const [formData, setFormData] = useState({ ...emptyForm });
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [check, setCheck] = useState(null); // eligibility popup inputs
+  const [outcome, setOutcome] = useState(null);
+  const [checking, setChecking] = useState(false);
 
   // GET: Fetch employees
   const fetchEmployees = async () => {
@@ -332,6 +337,50 @@ export default function ApiDemoPage() {
     }
   };
 
+  // Eligibility popup
+  const openCheck = () => {
+    setCheck({ id: "", vy: String(new Date().getFullYear() + 1), cutoff: "" });
+    setOutcome(null);
+    setShowForm(false);
+  };
+
+  const changeCheck = (e) => {
+    setCheck({ ...check, [e.target.name]: e.target.value });
+    setOutcome(null);
+  };
+
+  const handleCheck = async (e) => {
+    e.preventDefault();
+    setChecking(true);
+    setOutcome(null);
+
+    try {
+      const response = await fetch(
+        `${ELIGIBILITY_URL}?${new URLSearchParams(check)}`
+      );
+      const result = await readResponse(response);
+
+      if (!response.ok || !Array.isArray(result.lines)) {
+        setOutcome({
+          error: result.error || "Unable to check eligibility",
+          missing: result.code === "EMPLOYEE_NOT_FOUND",
+        });
+      } else {
+        setOutcome({ lines: result.lines });
+      }
+    } catch {
+      setOutcome({ error: "Unable to connect to backend" });
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const addMissingEmployee = () => {
+    handleAdd();
+    setFormData({ ...emptyForm, employee_id: check.id.trim() });
+    setCheck(null);
+  };
+
   // Close Add/Edit form
   const closeForm = () => {
     setShowForm(false);
@@ -382,8 +431,7 @@ export default function ApiDemoPage() {
           <button
             type="button"
             className={styles.navItem}
-            disabled
-            title="Promotion eligibility functionality will be added later"
+            onClick={openCheck}
           >
             <span>📋</span>
             Check Promotion Eligibility
@@ -619,6 +667,99 @@ export default function ApiDemoPage() {
           </footer>
         </section>
       </main>
+
+      {/* ELIGIBILITY POPUP */}
+      {check && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <div>
+                <h2>Check Promotion Eligibility</h2>
+                <p>Enter the employee ID and vacancy year.</p>
+              </div>
+
+              <button
+                className={styles.closeButton}
+                onClick={() => setCheck(null)}
+                type="button"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className={styles.modalBody}>
+              <form onSubmit={handleCheck}>
+                <div className={styles.formGrid}>
+                  <div className={styles.formGroup}>
+                    <label>Employee ID</label>
+                    <input name="id" value={check.id} onChange={changeCheck} required />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>Vacancy Year</label>
+                    <input
+                      type="number"
+                      name="vy"
+                      value={check.vy}
+                      onChange={changeCheck}
+                      required
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>Accountant Cut-off Date (PA/SA only)</label>
+                    <input
+                      type="date"
+                      name="cutoff"
+                      value={check.cutoff}
+                      onChange={changeCheck}
+                    />
+                  </div>
+                </div>
+
+                {outcome?.error && (
+                  <div className={styles.errorMessage} style={{ marginTop: 20 }}>
+                    ⚠ {outcome.error}
+                  </div>
+                )}
+
+                {outcome?.lines && (
+                  <div className={styles.employeeDetailsSection}>
+                    <h3>Result</h3>
+                    {outcome.lines.map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
+                  </div>
+                )}
+
+                <div className={styles.modalActions}>
+                  {outcome?.missing && (
+                    <button
+                      type="button"
+                      className={styles.cancelButton}
+                      onClick={addMissingEmployee}
+                    >
+                      Add Employee
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    className={styles.cancelButton}
+                    onClick={() => setCheck(null)}
+                  >
+                    Close
+                  </button>
+
+                  <button type="submit" className={styles.submitButton} disabled={checking}>
+                    {checking ? "Checking..." : "Check"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ADD / EDIT POPUP */}
       {showForm && (
