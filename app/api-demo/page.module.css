@@ -1032,3 +1032,20 @@
   opacity: 0.85;
   cursor: not-allowed;
 }
+
+.formGroup select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dfe4ec;
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 13px;
+  color: #263247;
+  background: #ffffff;
+}
+
+.formGroup select:focus {
+  border-color: #dc2626;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+}

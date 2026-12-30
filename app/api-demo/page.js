@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -11,8 +10,8 @@ const API_URL = "https://demo-api-go-backend.onrender.com/api/employees";
 const emptyForm = {
   employee_id: "",
   current_post: "GDS",
-  education: "10",
-  community: "UR",
+  education: "",
+  community: "",
   date_of_birth: "",
   gds_join_date: "",
   mts_join_date: "",
@@ -24,6 +23,36 @@ const emptyForm = {
   is_confirmed: false,
   has_good_record: false,
   in_rms_wing: false,
+};
+
+// Fields shown in the form for each post
+const POST_FIELDS = {
+  GDS: ["date_of_birth", "gds_join_date"],
+  MTS: ["date_of_birth", "mts_join_date", "gds_join_date"],
+  POSTMAN: ["date_of_birth", "postman_join_date", "gds_join_date", "mts_join_date"],
+  "PA/SA": ["date_of_birth", "pa_join_date", "pa_type", "is_confirmed", "has_good_record"],
+  "LSG+": ["date_of_birth", "pa_join_date", "lsg_join_date", "in_rms_wing"],
+  "IP/ASP": ["date_of_birth", "ip_join_date"],
+};
+
+const REQUIRED_FIELDS = {
+  GDS: ["date_of_birth", "gds_join_date"],
+  MTS: ["date_of_birth", "mts_join_date"],
+  POSTMAN: ["date_of_birth", "postman_join_date"],
+  "PA/SA": ["date_of_birth", "pa_join_date", "pa_type"],
+  "LSG+": ["date_of_birth", "pa_join_date", "lsg_join_date"],
+  "IP/ASP": ["date_of_birth", "ip_join_date"],
+};
+
+// Saved history of earlier posts is kept when a record is edited
+const HISTORY_FIELDS = {
+  GDS: [],
+  MTS: [],
+  POSTMAN: [],
+  "PA/SA": ["gds_join_date", "mts_join_date", "postman_join_date"],
+  "LSG+": ["gds_join_date", "mts_join_date", "postman_join_date"],
+  "IP/ASP": ["gds_join_date", "mts_join_date",
+    "postman_join_date", "pa_join_date", "lsg_join_date"],
 };
 
 async function readResponse(response) {
@@ -83,7 +112,9 @@ export default function ApiDemoPage() {
       const result = await readResponse(response);
 
       if (!response.ok) {
-        throw new Error(result.message || "Unable to fetch employees");
+        throw new Error(
+          result.error || result.message || "Unable to fetch employees"
+        );
       }
 
       if (!Array.isArray(result)) {
@@ -152,8 +183,8 @@ export default function ApiDemoPage() {
     setFormData({
       employee_id: employee.employee_id || "",
       current_post: employee.current_post || "GDS",
-      education: String(employee.education ?? "10"),
-      community: employee.community || "UR",
+      education: String(employee.education ?? ""),
+      community: employee.community || "",
 
       date_of_birth: employee.date_of_birth || "",
       gds_join_date: employee.gds_join_date || "",
@@ -185,6 +216,18 @@ export default function ApiDemoPage() {
     }));
   };
 
+  const shows = (name) => POST_FIELDS[formData.current_post].includes(name);
+  const needs = (name) => REQUIRED_FIELDS[formData.current_post].includes(name);
+
+  // Shown fields come from the form; hidden ones are cleared or kept as history
+  const valueFor = (name) => {
+    if (shows(name)) return formData[name];
+    if (HISTORY_FIELDS[formData.current_post].includes(name)) {
+      return editingEmployee?.[name];
+    }
+    return null;
+  };
+
   // POST and PUT: Save employee
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -202,19 +245,19 @@ export default function ApiDemoPage() {
         education: Number(formData.education),
         community: formData.community,
 
-        date_of_birth: dateValue(formData.date_of_birth),
-        gds_join_date: dateValue(formData.gds_join_date),
-        mts_join_date: dateValue(formData.mts_join_date),
-        postman_join_date: dateValue(formData.postman_join_date),
-        pa_join_date: dateValue(formData.pa_join_date),
-        lsg_join_date: dateValue(formData.lsg_join_date),
-        ip_join_date: dateValue(formData.ip_join_date),
+        date_of_birth: dateValue(valueFor("date_of_birth")),
+        gds_join_date: dateValue(valueFor("gds_join_date")),
+        mts_join_date: dateValue(valueFor("mts_join_date")),
+        postman_join_date: dateValue(valueFor("postman_join_date")),
+        pa_join_date: dateValue(valueFor("pa_join_date")),
+        lsg_join_date: dateValue(valueFor("lsg_join_date")),
+        ip_join_date: dateValue(valueFor("ip_join_date")),
 
-        pa_type: formData.pa_type || null,
+        pa_type: valueFor("pa_type") || null,
 
-        is_confirmed: formData.is_confirmed,
-        has_good_record: formData.has_good_record,
-        in_rms_wing: formData.in_rms_wing,
+        is_confirmed: Boolean(valueFor("is_confirmed")),
+        has_good_record: Boolean(valueFor("has_good_record")),
+        in_rms_wing: Boolean(valueFor("in_rms_wing")),
       };
 
       const url = isEditing
@@ -232,20 +275,22 @@ export default function ApiDemoPage() {
       const result = await readResponse(response);
 
       if (!response.ok || result.success === false) {
-        throw new Error(result.message || "Unable to save employee");
+        throw new Error(
+          result.error || result.message || "Unable to save employee"
+        );
       }
-
-      setMessage(
-        isEditing
-          ? "Employee updated successfully!"
-          : "Employee added successfully!"
-      );
 
       setShowForm(false);
       setEditingEmployee(null);
       setFormData({ ...emptyForm });
 
       await fetchEmployees();
+
+      setMessage(
+        isEditing
+          ? "Employee updated successfully!"
+          : "Employee added successfully!"
+      );
     } catch (err) {
       setError(err.message || "Something went wrong");
     } finally {
@@ -275,7 +320,9 @@ export default function ApiDemoPage() {
       const result = await readResponse(response);
 
       if (!response.ok || result.success === false) {
-        throw new Error(result.message || "Unable to delete employee");
+        throw new Error(
+          result.error || result.message || "Unable to delete employee"
+        );
       }
 
       setMessage("Employee deleted successfully!");
@@ -290,6 +337,7 @@ export default function ApiDemoPage() {
     setShowForm(false);
     setEditingEmployee(null);
     setFormData({ ...emptyForm });
+    setError("");
   };
 
   return (
@@ -348,7 +396,7 @@ export default function ApiDemoPage() {
           <div>
             <strong>Backend Status</strong>
             <p>{apiConnected ? "Connected" : "Disconnected"}</p>
-            <small>Local Go API</small>
+            <small>Go API</small>
           </div>
         </div>
       </aside>
@@ -399,7 +447,7 @@ export default function ApiDemoPage() {
             </div>
           )}
 
-          {error && (
+          {error && !showForm && (
             <div className={styles.errorMessage}>
               ⚠ {error}
               <button onClick={() => setError("")}>×</button>
@@ -495,7 +543,7 @@ export default function ApiDemoPage() {
                   ) : filteredEmployees.length === 0 ? (
                     <tr>
                       <td colSpan="8" className={styles.emptyState}>
-                        {error
+                        {!apiConnected
                           ? "Unable to load employees."
                           : "No employees found."}
                       </td>
@@ -509,11 +557,11 @@ export default function ApiDemoPage() {
                           ? employee.mts_join_date
                           : employee.current_post === "POSTMAN"
                           ? employee.postman_join_date
-                          : ["PA", "SA"].includes(employee.current_post)
+                          : employee.current_post === "PA/SA"
                           ? employee.pa_join_date
                           : employee.current_post === "LSG+"
                           ? employee.lsg_join_date
-                          : ["IP", "ASP"].includes(employee.current_post)
+                          : employee.current_post === "IP/ASP"
                           ? employee.ip_join_date
                           : null;
 
@@ -623,11 +671,9 @@ export default function ApiDemoPage() {
                       <option value="GDS">GDS</option>
                       <option value="MTS">MTS</option>
                       <option value="POSTMAN">POSTMAN</option>
-                      <option value="PA">PA</option>
-                      <option value="SA">SA</option>
+                      <option value="PA/SA">PA/SA</option>
                       <option value="LSG+">LSG+</option>
-                      <option value="IP">IP</option>
-                      <option value="ASP">ASP</option>
+                      <option value="IP/ASP">IP/ASP</option>
                     </select>
                   </div>
 
@@ -639,6 +685,7 @@ export default function ApiDemoPage() {
                       onChange={handleChange}
                       required
                     >
+                      <option value="">Select Education</option>
                       <option value="0">Below 10th</option>
                       <option value="10">10th</option>
                       <option value="12">12th</option>
@@ -654,6 +701,7 @@ export default function ApiDemoPage() {
                       onChange={handleChange}
                       required
                     >
+                      <option value="">Select Community</option>
                       <option value="UR">UR</option>
                       <option value="OBC">OBC</option>
                       <option value="SC">SC</option>
@@ -661,80 +709,103 @@ export default function ApiDemoPage() {
                     </select>
                   </div>
 
+                  {shows("date_of_birth") && (
                   <div className={styles.formGroup}>
                     <label>Date of Birth</label>
                     <input
                       type="date"
                       name="date_of_birth"
+                      required={needs("date_of_birth")}
                       value={formData.date_of_birth}
                       onChange={handleChange}
                     />
                   </div>
+                  )}
 
+                  {shows("gds_join_date") && (
                   <div className={styles.formGroup}>
                     <label>GDS Joining Date</label>
                     <input
                       type="date"
                       name="gds_join_date"
+                      required={needs("gds_join_date")}
                       value={formData.gds_join_date}
                       onChange={handleChange}
                     />
                   </div>
+                  )}
 
+                  {shows("mts_join_date") && (
                   <div className={styles.formGroup}>
                     <label>MTS Joining Date</label>
                     <input
                       type="date"
                       name="mts_join_date"
+                      required={needs("mts_join_date")}
                       value={formData.mts_join_date}
                       onChange={handleChange}
                     />
                   </div>
+                  )}
 
+                  {shows("postman_join_date") && (
                   <div className={styles.formGroup}>
                     <label>Postman Joining Date</label>
                     <input
                       type="date"
                       name="postman_join_date"
+                      required={needs("postman_join_date")}
                       value={formData.postman_join_date}
                       onChange={handleChange}
                     />
                   </div>
+                  )}
 
+                  {shows("pa_join_date") && (
                   <div className={styles.formGroup}>
                     <label>PA/SA Joining Date</label>
                     <input
                       type="date"
                       name="pa_join_date"
+                      required={needs("pa_join_date")}
                       value={formData.pa_join_date}
                       onChange={handleChange}
                     />
                   </div>
+                  )}
 
+                  {shows("lsg_join_date") && (
                   <div className={styles.formGroup}>
                     <label>LSG Joining Date</label>
                     <input
                       type="date"
                       name="lsg_join_date"
+                      required={needs("lsg_join_date")}
                       value={formData.lsg_join_date}
                       onChange={handleChange}
                     />
                   </div>
+                  )}
 
+                  {shows("ip_join_date") && (
                   <div className={styles.formGroup}>
                     <label>IP/ASP Joining Date</label>
                     <input
                       type="date"
                       name="ip_join_date"
+                      required={needs("ip_join_date")}
                       value={formData.ip_join_date}
                       onChange={handleChange}
                     />
                   </div>
+                  )}
 
+                  {shows("pa_type") && (
                   <div className={styles.formGroup}>
                     <label>PA Type</label>
                     <select
                       name="pa_type"
+                      required={needs("pa_type")}
                       value={formData.pa_type}
                       onChange={handleChange}
                     >
@@ -745,13 +816,16 @@ export default function ApiDemoPage() {
                       <option value="SBCO">SBCO</option>
                     </select>
                   </div>
+                  )}
                 </div>
 
                 {/* EMPLOYEE DETAILS - ALIGNED CHECKBOXES */}
+                {(shows("is_confirmed") || shows("in_rms_wing")) && (
                 <div className={styles.employeeDetailsSection}>
                   <h3>Employee Details</h3>
 
                   <div className={styles.checkboxList}>
+                    {shows("is_confirmed") && (
                     <label className={styles.checkboxOption}>
                       <input
                         type="checkbox"
@@ -761,7 +835,9 @@ export default function ApiDemoPage() {
                       />
                       <span>Is Confirmed</span>
                     </label>
+                    )}
 
+                    {shows("has_good_record") && (
                     <label className={styles.checkboxOption}>
                       <input
                         type="checkbox"
@@ -771,7 +847,9 @@ export default function ApiDemoPage() {
                       />
                       <span>Has Good Record</span>
                     </label>
+                    )}
 
+                    {shows("in_rms_wing") && (
                     <label className={styles.checkboxOption}>
                       <input
                         type="checkbox"
@@ -781,8 +859,15 @@ export default function ApiDemoPage() {
                       />
                       <span>In RMS Wing</span>
                     </label>
+                    )}
                   </div>
                 </div>
+                )}
+
+                {/* SAVE ERRORS SHOWN INSIDE THE POPUP */}
+                {error && (
+                  <div className={styles.errorMessage}>⚠ {error}</div>
+                )}
 
                 {/* FORM ACTIONS */}
                 <div className={styles.modalActions}>
