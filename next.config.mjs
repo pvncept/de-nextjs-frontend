@@ -1,6 +1,11 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // Old bookmark keeps working
+    async redirects() {
+        return [{ source: "/api-demo", destination: "/", permanent: false }];
+    },
+
     // Allow access through your network IP
     allowedDevOrigins: ['172.28.18.36',
         '172.28.18.32',

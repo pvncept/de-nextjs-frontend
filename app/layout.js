@@ -1,5 +1,4 @@
 
-import { EmployeeProvider } from "./context/EmployeeContext";
 import "./globals.css";
 
 export const metadata = {
@@ -12,9 +11,7 @@ export default function RootLayout({ children }) {
     return (
         <html lang="en">
             <body>
-                <EmployeeProvider>
-                    {children}
-                </EmployeeProvider>
+                {children}
             </body>
         </html>
     );
