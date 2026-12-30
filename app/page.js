@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.css";
 import EligibilityPopup from "./ceptm/eligibility/EligibilityPopup";
 
-const API_URL = "http://localhost:8080/api/employees";
-// const API_URL = "https://demo-api-go-backend.onrender.com/api/employees";
+// const API_URL = "http://localhost:8080/api/employees";
+const API_URL = "https://demo-api-go-backend.onrender.com/api/employees";
 
 const emptyForm = {
   employee_id: "",
