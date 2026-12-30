@@ -918,3 +918,117 @@
     width: 100%;
   }
 }
+
+/* Scrollable Add/Edit Employee Popup */
+
+.modal {
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modalHeader {
+  flex-shrink: 0;
+}
+
+.modalBody {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 0 24px 24px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+
+.modalBody form {
+  width: 100%;
+}
+
+/* Promotion Eligibility button */
+
+.navigation button:disabled {
+  opacity: 0.85;
+  cursor: not-allowed;
+}
+
+/* Scrollable Add/Edit Employee Popup */
+
+.modal {
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modalHeader {
+  flex-shrink: 0;
+}
+
+.modalBody {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 0 24px 24px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+
+.modalBody form {
+  width: 100%;
+}
+
+/* Employee Details Section */
+
+.employeeDetailsSection {
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.employeeDetailsSection h3 {
+  margin: 0 0 18px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.checkboxList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkboxOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  margin: 0;
+  cursor: pointer;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.checkboxOption input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: #dc2626;
+}
+
+.checkboxOption span {
+  line-height: 1.5;
+}
+
+/* Promotion Eligibility button */
+
+.navigation button:disabled {
+  opacity: 0.85;
+  cursor: not-allowed;
+}

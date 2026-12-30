@@ -5,12 +5,25 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.css";
 
+// const API_URL = "http://localhost:8080/api/employees";
 const API_URL = "https://demo-api-go-backend.onrender.com/api/employees";
 
 const emptyForm = {
-  empName: "",
-  designation: "",
-  salary: "",
+  employee_id: "",
+  current_post: "GDS",
+  education: "10",
+  community: "UR",
+  date_of_birth: "",
+  gds_join_date: "",
+  mts_join_date: "",
+  postman_join_date: "",
+  pa_join_date: "",
+  lsg_join_date: "",
+  ip_join_date: "",
+  pa_type: "",
+  is_confirmed: false,
+  has_good_record: false,
+  in_rms_wing: false,
 };
 
 async function readResponse(response) {
@@ -25,6 +38,27 @@ async function readResponse(response) {
   }
 }
 
+function dateValue(value) {
+  return value || null;
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+
+  return new Date(value + "T00:00:00").toLocaleDateString("en-IN");
+}
+
+function formatEducation(value) {
+  const education = {
+    0: "Below 10th",
+    10: "10th",
+    12: "12th",
+    15: "Graduation",
+  };
+
+  return education[value] || value;
+}
+
 export default function ApiDemoPage() {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,13 +69,14 @@ export default function ApiDemoPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState(null);
 
-  const [formData, setFormData] = useState(emptyForm);
+  const [formData, setFormData] = useState({ ...emptyForm });
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   // GET: Fetch employees
   const fetchEmployees = async () => {
     try {
+      setLoading(true);
       setError("");
 
       const response = await fetch(API_URL);
@@ -77,9 +112,11 @@ export default function ApiDemoPage() {
 
     return employees.filter((employee) =>
       [
-        employee.id,
-        employee.empName,
-        employee.designation,
+        employee.employee_id,
+        employee.current_post,
+        formatEducation(employee.education),
+        employee.community,
+        employee.pa_type,
       ].some((field) =>
         String(field ?? "").toLowerCase().includes(value)
       )
@@ -89,23 +126,20 @@ export default function ApiDemoPage() {
   // Dashboard calculations
   const totalEmployees = employees.length;
 
-  const averageSalary = totalEmployees
-    ? (
-        employees.reduce(
-          (total, employee) => total + Number(employee.salary || 0),
-          0
-        ) / totalEmployees
-      ).toFixed(0)
-    : "0";
+  const departmentalEmployees = employees.filter(
+    (employee) => employee.current_post !== "GDS"
+  ).length;
 
-  const totalDesignations = new Set(
-    employees.map((employee) => employee.designation).filter(Boolean)
+  const totalPosts = new Set(
+    employees
+      .map((employee) => employee.current_post)
+      .filter(Boolean)
   ).size;
 
   // Open Add Employee form
   const handleAdd = () => {
     setEditingEmployee(null);
-    setFormData(emptyForm);
+    setFormData({ ...emptyForm });
     setMessage("");
     setError("");
     setShowForm(true);
@@ -116,9 +150,24 @@ export default function ApiDemoPage() {
     setEditingEmployee(employee);
 
     setFormData({
-      empName: employee.empName || "",
-      designation: employee.designation || "",
-      salary: employee.salary ?? "",
+      employee_id: employee.employee_id || "",
+      current_post: employee.current_post || "GDS",
+      education: String(employee.education ?? "10"),
+      community: employee.community || "UR",
+
+      date_of_birth: employee.date_of_birth || "",
+      gds_join_date: employee.gds_join_date || "",
+      mts_join_date: employee.mts_join_date || "",
+      postman_join_date: employee.postman_join_date || "",
+      pa_join_date: employee.pa_join_date || "",
+      lsg_join_date: employee.lsg_join_date || "",
+      ip_join_date: employee.ip_join_date || "",
+
+      pa_type: employee.pa_type || "",
+
+      is_confirmed: employee.is_confirmed ?? false,
+      has_good_record: employee.has_good_record ?? false,
+      in_rms_wing: employee.in_rms_wing ?? false,
     });
 
     setMessage("");
@@ -128,11 +177,11 @@ export default function ApiDemoPage() {
 
   // Handle form inputs
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
 
     setFormData((previous) => ({
       ...previous,
-      [name]: value,
+      [name]: type === "checkbox" ? checked : value,
     }));
   };
 
@@ -148,13 +197,28 @@ export default function ApiDemoPage() {
       const isEditing = editingEmployee !== null;
 
       const payload = {
-        empName: formData.empName.trim(),
-        designation: formData.designation.trim(),
-        salary: Number(formData.salary),
+        employee_id: formData.employee_id.trim(),
+        current_post: formData.current_post,
+        education: Number(formData.education),
+        community: formData.community,
+
+        date_of_birth: dateValue(formData.date_of_birth),
+        gds_join_date: dateValue(formData.gds_join_date),
+        mts_join_date: dateValue(formData.mts_join_date),
+        postman_join_date: dateValue(formData.postman_join_date),
+        pa_join_date: dateValue(formData.pa_join_date),
+        lsg_join_date: dateValue(formData.lsg_join_date),
+        ip_join_date: dateValue(formData.ip_join_date),
+
+        pa_type: formData.pa_type || null,
+
+        is_confirmed: formData.is_confirmed,
+        has_good_record: formData.has_good_record,
+        in_rms_wing: formData.in_rms_wing,
       };
 
       const url = isEditing
-        ? `${API_URL}/${editingEmployee.id}`
+        ? `${API_URL}/${encodeURIComponent(editingEmployee.employee_id)}`
         : API_URL;
 
       const response = await fetch(url, {
@@ -179,7 +243,7 @@ export default function ApiDemoPage() {
 
       setShowForm(false);
       setEditingEmployee(null);
-      setFormData(emptyForm);
+      setFormData({ ...emptyForm });
 
       await fetchEmployees();
     } catch (err) {
@@ -190,9 +254,9 @@ export default function ApiDemoPage() {
   };
 
   // DELETE: Remove employee
-  const handleDelete = async (id) => {
+  const handleDelete = async (employeeID) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete employee ID ${id}?`
+      `Are you sure you want to delete employee ${employeeID}?`
     );
 
     if (!confirmed) return;
@@ -201,9 +265,12 @@ export default function ApiDemoPage() {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE",
-      });
+      const response = await fetch(
+        `${API_URL}/${encodeURIComponent(employeeID)}`,
+        {
+          method: "DELETE",
+        }
+      );
 
       const result = await readResponse(response);
 
@@ -218,10 +285,11 @@ export default function ApiDemoPage() {
     }
   };
 
+  // Close Add/Edit form
   const closeForm = () => {
     setShowForm(false);
     setEditingEmployee(null);
-    setFormData(emptyForm);
+    setFormData({ ...emptyForm });
   };
 
   return (
@@ -255,32 +323,44 @@ export default function ApiDemoPage() {
           </Link>
 
           <button
+            type="button"
             className={styles.navItem}
             onClick={handleAdd}
           >
             <span>➕</span>
             Add Employee
           </button>
+
+          <button
+            type="button"
+            className={styles.navItem}
+            disabled
+            title="Promotion eligibility functionality will be added later"
+          >
+            <span>📋</span>
+            Check Promotion Eligibility
+          </button>
         </nav>
 
         <div className={styles.sidebarFooter}>
           <span className={styles.sidebarDot}></span>
+
           <div>
             <strong>Backend Status</strong>
             <p>{apiConnected ? "Connected" : "Disconnected"}</p>
-            <small>Render Go API</small>
+            <small>Local Go API</small>
           </div>
         </div>
       </aside>
 
       {/* MAIN CONTENT */}
       <main className={styles.mainContent}>
-        {/* TOP HEADER */}
         <header className={styles.topHeader}>
           <div>
             <p className={styles.headerEyebrow}>
               CEPTM / Employee Management
             </p>
+
             <h2>Employee Dashboard</h2>
           </div>
 
@@ -337,20 +417,18 @@ export default function ApiDemoPage() {
             </div>
 
             <div className={`${styles.statCard} ${styles.statBlue}`}>
-              <div className={styles.statIcon}>₹</div>
+              <div className={styles.statIcon}>🏢</div>
               <div>
-                <p>Average Salary</p>
-                <h3>
-                  ₹{Number(averageSalary).toLocaleString("en-IN")}
-                </h3>
+                <p>Departmental Employees</p>
+                <h3>{departmentalEmployees}</h3>
               </div>
             </div>
 
             <div className={`${styles.statCard} ${styles.statGreen}`}>
-              <div className={styles.statIcon}>🏢</div>
+              <div className={styles.statIcon}>📋</div>
               <div>
-                <p>Designations</p>
-                <h3>{totalDesignations}</h3>
+                <p>Employee Posts</p>
+                <h3>{totalPosts}</h3>
               </div>
             </div>
           </div>
@@ -373,12 +451,14 @@ export default function ApiDemoPage() {
               </button>
             </div>
 
+            {/* SEARCH */}
             <div className={styles.toolbar}>
               <div className={styles.searchBox}>
                 <span>⌕</span>
+
                 <input
                   type="text"
-                  placeholder="Search by ID, name or designation..."
+                  placeholder="Search by employee ID, post or community..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -389,14 +469,18 @@ export default function ApiDemoPage() {
               </div>
             </div>
 
+            {/* TABLE */}
             <div className={styles.tableWrapper}>
               <table className={styles.employeeTable}>
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>EMPLOYEE NAME</th>
-                    <th>DESIGNATION</th>
-                    <th>SALARY</th>
+                    <th>EMPLOYEE ID</th>
+                    <th>CURRENT POST</th>
+                    <th>EDUCATION</th>
+                    <th>COMMUNITY</th>
+                    <th>DATE OF BIRTH</th>
+                    <th>JOINING DATE</th>
+                    <th>CONFIRMED</th>
                     <th>ACTIONS</th>
                   </tr>
                 </thead>
@@ -404,61 +488,77 @@ export default function ApiDemoPage() {
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan="5" className={styles.emptyState}>
+                      <td colSpan="8" className={styles.emptyState}>
                         Loading employees...
                       </td>
                     </tr>
                   ) : filteredEmployees.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className={styles.emptyState}>
+                      <td colSpan="8" className={styles.emptyState}>
                         {error
                           ? "Unable to load employees."
                           : "No employees found."}
                       </td>
                     </tr>
                   ) : (
-                    filteredEmployees.map((employee) => (
-                      <tr key={employee.id}>
-                        <td>
-                          <span className={styles.employeeId}>
-                            #{employee.id}
-                          </span>
-                        </td>
+                    filteredEmployees.map((employee) => {
+                      const joiningDate =
+                        employee.current_post === "GDS"
+                          ? employee.gds_join_date
+                          : employee.current_post === "MTS"
+                          ? employee.mts_join_date
+                          : employee.current_post === "POSTMAN"
+                          ? employee.postman_join_date
+                          : ["PA", "SA"].includes(employee.current_post)
+                          ? employee.pa_join_date
+                          : employee.current_post === "LSG+"
+                          ? employee.lsg_join_date
+                          : ["IP", "ASP"].includes(employee.current_post)
+                          ? employee.ip_join_date
+                          : null;
 
-                        <td>
-                          <div className={styles.employeeName}>
-                            <div className={styles.avatar}>
-                              {employee.empName?.charAt(0)?.toUpperCase() || "E"}
+                      return (
+                        <tr key={employee.employee_id}>
+                          <td>
+                            <span className={styles.employeeId}>
+                              {employee.employee_id}
+                            </span>
+                          </td>
+
+                          <td>
+                            <strong>{employee.current_post}</strong>
+                          </td>
+
+                          <td>{formatEducation(employee.education)}</td>
+                          <td>{employee.community}</td>
+
+                          <td>{formatDate(employee.date_of_birth)}</td>
+                          <td>{formatDate(joiningDate)}</td>
+
+                          <td>
+                            {employee.is_confirmed ? "Yes" : "No"}
+                          </td>
+
+                          <td>
+                            <div className={styles.actionButtons}>
+                              <button
+                                className={styles.editButton}
+                                onClick={() => handleEdit(employee)}
+                              >
+                                Edit
+                              </button>
+
+                              <button
+                                className={styles.deleteButton}
+                                onClick={() => handleDelete(employee.employee_id)}
+                              >
+                                Delete
+                              </button>
                             </div>
-                            <strong>{employee.empName}</strong>
-                          </div>
-                        </td>
-
-                        <td>{employee.designation}</td>
-
-                        <td className={styles.salary}>
-                          ₹{Number(employee.salary || 0).toLocaleString("en-IN")}
-                        </td>
-
-                        <td>
-                          <div className={styles.actionButtons}>
-                            <button
-                              className={styles.editButton}
-                              onClick={() => handleEdit(employee)}
-                            >
-                              Edit
-                            </button>
-
-                            <button
-                              className={styles.deleteButton}
-                              onClick={() => handleDelete(employee.id)}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -476,6 +576,7 @@ export default function ApiDemoPage() {
       {showForm && (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
+            {/* MODAL HEADER */}
             <div className={styles.modalHeader}>
               <div>
                 <h2>
@@ -493,70 +594,221 @@ export default function ApiDemoPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit}>
-              <div className={styles.formGrid}>
-                <div className={styles.formGroup}>
-                  <label>Employee Name</label>
-                  <input
-                    type="text"
-                    name="empName"
-                    value={formData.empName}
-                    onChange={handleChange}
-                    placeholder="Enter employee name"
-                    required
-                  />
+            {/* SCROLLABLE MODAL BODY */}
+            <div className={styles.modalBody}>
+              <form onSubmit={handleSubmit}>
+                <div className={styles.formGrid}>
+                  <div className={styles.formGroup}>
+                    <label>Employee ID</label>
+                    <input
+                      type="text"
+                      name="employee_id"
+                      value={formData.employee_id}
+                      onChange={handleChange}
+                      placeholder="Enter employee ID"
+                      maxLength={20}
+                      required
+                      disabled={editingEmployee !== null}
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>Current Post</label>
+                    <select
+                      name="current_post"
+                      value={formData.current_post}
+                      onChange={handleChange}
+                      required
+                    >
+                      <option value="GDS">GDS</option>
+                      <option value="MTS">MTS</option>
+                      <option value="POSTMAN">POSTMAN</option>
+                      <option value="PA">PA</option>
+                      <option value="SA">SA</option>
+                      <option value="LSG+">LSG+</option>
+                      <option value="IP">IP</option>
+                      <option value="ASP">ASP</option>
+                    </select>
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>Education</label>
+                    <select
+                      name="education"
+                      value={formData.education}
+                      onChange={handleChange}
+                      required
+                    >
+                      <option value="0">Below 10th</option>
+                      <option value="10">10th</option>
+                      <option value="12">12th</option>
+                      <option value="15">Graduation</option>
+                    </select>
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>Community</label>
+                    <select
+                      name="community"
+                      value={formData.community}
+                      onChange={handleChange}
+                      required
+                    >
+                      <option value="UR">UR</option>
+                      <option value="OBC">OBC</option>
+                      <option value="SC">SC</option>
+                      <option value="ST">ST</option>
+                    </select>
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>Date of Birth</label>
+                    <input
+                      type="date"
+                      name="date_of_birth"
+                      value={formData.date_of_birth}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>GDS Joining Date</label>
+                    <input
+                      type="date"
+                      name="gds_join_date"
+                      value={formData.gds_join_date}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>MTS Joining Date</label>
+                    <input
+                      type="date"
+                      name="mts_join_date"
+                      value={formData.mts_join_date}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>Postman Joining Date</label>
+                    <input
+                      type="date"
+                      name="postman_join_date"
+                      value={formData.postman_join_date}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>PA/SA Joining Date</label>
+                    <input
+                      type="date"
+                      name="pa_join_date"
+                      value={formData.pa_join_date}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>LSG Joining Date</label>
+                    <input
+                      type="date"
+                      name="lsg_join_date"
+                      value={formData.lsg_join_date}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>IP/ASP Joining Date</label>
+                    <input
+                      type="date"
+                      name="ip_join_date"
+                      value={formData.ip_join_date}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label>PA Type</label>
+                    <select
+                      name="pa_type"
+                      value={formData.pa_type}
+                      onChange={handleChange}
+                    >
+                      <option value="">Select PA Type</option>
+                      <option value="PO">PO</option>
+                      <option value="SA">SA</option>
+                      <option value="CORO">CORO</option>
+                      <option value="SBCO">SBCO</option>
+                    </select>
+                  </div>
                 </div>
 
-                <div className={styles.formGroup}>
-                  <label>Designation</label>
-                  <input
-                    type="text"
-                    name="designation"
-                    value={formData.designation}
-                    onChange={handleChange}
-                    placeholder="Enter designation"
-                    required
-                  />
+                {/* EMPLOYEE DETAILS - ALIGNED CHECKBOXES */}
+                <div className={styles.employeeDetailsSection}>
+                  <h3>Employee Details</h3>
+
+                  <div className={styles.checkboxList}>
+                    <label className={styles.checkboxOption}>
+                      <input
+                        type="checkbox"
+                        name="is_confirmed"
+                        checked={formData.is_confirmed}
+                        onChange={handleChange}
+                      />
+                      <span>Is Confirmed</span>
+                    </label>
+
+                    <label className={styles.checkboxOption}>
+                      <input
+                        type="checkbox"
+                        name="has_good_record"
+                        checked={formData.has_good_record}
+                        onChange={handleChange}
+                      />
+                      <span>Has Good Record</span>
+                    </label>
+
+                    <label className={styles.checkboxOption}>
+                      <input
+                        type="checkbox"
+                        name="in_rms_wing"
+                        checked={formData.in_rms_wing}
+                        onChange={handleChange}
+                      />
+                      <span>In RMS Wing</span>
+                    </label>
+                  </div>
                 </div>
 
-                <div className={styles.formGroup}>
-                  <label>Salary (₹)</label>
-                  <input
-                    type="number"
-                    name="salary"
-                    value={formData.salary}
-                    onChange={handleChange}
-                    placeholder="Enter salary"
-                    min="0"
-                    step="0.01"
-                    required
-                  />
+                {/* FORM ACTIONS */}
+                <div className={styles.modalActions}>
+                  <button
+                    type="button"
+                    className={styles.cancelButton}
+                    onClick={closeForm}
+                    disabled={saving}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    className={styles.submitButton}
+                    disabled={saving}
+                  >
+                    {saving
+                      ? "Saving..."
+                      : editingEmployee
+                      ? "Update Employee"
+                      : "Save Employee"}
+                  </button>
                 </div>
-              </div>
-
-              <div className={styles.modalActions}>
-                <button
-                  type="button"
-                  className={styles.cancelButton}
-                  onClick={closeForm}
-                  disabled={saving}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className={styles.submitButton}
-                  disabled={saving}
-                >
-                  {saving
-                    ? "Saving..."
-                    : editingEmployee
-                    ? "Update Employee"
-                    : "Save Employee"}
-                </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
       )}
